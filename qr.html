@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04070c">
+<title>QR-KÓD // A Sötét Hálózat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Ez az oldal kivetítőre készült: a QR nagy és nagy kontrasztú. */
+  #app { max-width: 780px; }
+  #qr-doboz {
+    background: #fff;
+    padding: 18px;
+    border-radius: 6px;
+    display: inline-block;
+    line-height: 0;
+    box-shadow: 0 0 48px rgba(0, 240, 255, 0.5);
+  }
+  #qr-doboz img, #qr-doboz canvas { display: block; width: min(74vw, 380px); height: auto; image-rendering: pixelated; }
+  .qr-kozep { text-align: center; margin: 22px 0 10px; }
+  #url-mezo {
+    width: 100%;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: .92rem;
+    color: var(--green);
+    background: #02050a;
+    border: 1px solid rgba(0, 240, 255, .4);
+    border-radius: 3px;
+    outline: none;
+  }
+  .url-kiiras {
+    word-break: break-all;
+    color: var(--cyan);
+    font-size: 1rem;
+    text-align: center;
+    margin-top: 6px;
+    letter-spacing: .04em;
+  }
+  /* Teljes képernyős mód: csak a QR, semmi más — ez megy a kivetítőre. */
+  body.vetit .rejtheto { display: none; }
+  body.vetit #qr-doboz img, body.vetit #qr-doboz canvas { width: min(72vh, 82vw); }
+  body.vetit #app { display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar rejtheto">
+    <span>QR_ADÁS<span class="blink">_</span></span>
+    <span class="live">● KIVETÍTŐ MÓD</span>
+  </div>
+
+  <div class="panel">
+    <div class="mono-label rejtheto">// csatlakozási pont</div>
+    <h1 class="glitch rejtheto" data-text="OLVASD BE" style="font-size:1.8rem">OLVASD BE</h1>
+
+    <div class="qr-kozep">
+      <div id="qr-doboz"></div>
+      <div class="url-kiiras" id="url-kiiras"></div>
+    </div>
+
+    <div class="rejtheto">
+      <div class="mono-label" style="margin-bottom:6px">A JÁTÉK CÍME (szerkeszthető)</div>
+      <input id="url-mezo" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <button class="btn" id="frissit" style="margin-top:10px">QR FRISSÍTÉSE</button>
+      <button class="btn ghost" id="vetites" style="margin-top:8px">KIVETÍTŐ MÓD (csak a QR)</button>
+      <p class="footer-note" style="text-align:left">
+        Kivetítő módból az <b>ESC</b> billentyűvel vagy a QR-re koppintva jössz vissza.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+(() => {
+  'use strict';
+  const doboz = document.getElementById('qr-doboz');
+  const mezo = document.getElementById('url-mezo');
+  const kiiras = document.getElementById('url-kiiras');
+
+  // Alapértelmezés: ugyanennek a mappának az index.html-je.
+  // Így deploy után a QR magától a helyes címre mutat, nem kell átírni semmit.
+  const alapUrl = new URL('index.html', location.href).href.replace(/\/index\.html$/, '/');
+  mezo.value = alapUrl;
+
+  function rajzol(url) {
+    if (!url.trim()) return;
+    // 0 = automatikus típusszám, 'M' = közepes hibajavítás (kivetítőn bőven elég)
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    doboz.innerHTML = qr.createImgTag(8, 0);
+    kiiras.textContent = url;
+  }
+
+  rajzol(alapUrl);
+
+  document.getElementById('frissit').onclick = () => rajzol(mezo.value);
+  mezo.addEventListener('keydown', (e) => { if (e.key === 'Enter') rajzol(mezo.value); });
+
+  document.getElementById('vetites').onclick = () => document.body.classList.add('vetit');
+  doboz.addEventListener('click', () => document.body.classList.remove('vetit'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.body.classList.remove('vetit');
+  });
+})();
+</script>
+</body>
+</html>
